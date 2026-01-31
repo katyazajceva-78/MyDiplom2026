@@ -62,10 +62,14 @@ def save_favorites(data):
         json.dump(data, file, indent=4)
 
 # Функция для вывода списка избранных
-def show_favorites():
+def show_favorites(user_id):
     favorites = load_favorites()
     for user in favorites:
-        print(f"{user['first_name']} {user['last_name']}: {user['profile_url']}")
+        vk.messages.send(
+            user_id=user_id,
+            message=f"{user['first_name']} {user['last_name']}: {user['profile_url']}",
+            random_id=0
+        )
 
 # Основной цикл бота
 for event in longpoll.listen():
@@ -86,12 +90,12 @@ for event in longpoll.listen():
                 vk.messages.send(
                     user_id=user_id,
                     message=f"{user['first_name']} {user['last_name']}\n{user['photo_max']}",
-                    attachment=','.join([photo['id'] for photo in photos]),
+                    attachment=','.join([f"photo{user['id']}_{photo['id']}" for photo in photos]),
                     random_id=0
                 )
 
         elif message == 'избранное':
-            show_favorites()
+            show_favorites(user_id)
 
         elif message.startswith('добавить'):
             vk_id = int(message.split()[1])
